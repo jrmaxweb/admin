@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JR MAX Admin Dashboard</title>
+<meta name="theme-color" content="#050711">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#070811;--panel:#101321;--panel2:#151a2b;--cyan:#00eaff;--pink:#ff18c8;--muted:#9ba4b8;--line:rgba(0,234,255,.18);--white:#f7f8ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#17152c 0,transparent 36%),var(--bg);font-family:Inter,system-ui,Arial;color:var(--white)}
+button,input,textarea{font:inherit}button{cursor:pointer}.wrap{max-width:1200px;margin:auto;padding:24px}.top{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:12px 0 24px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:14px}.brand img{width:62px;height:62px;object-fit:contain;filter:drop-shadow(0 0 12px #00eaff55)}.brand b{letter-spacing:2px}.brand small{display:block;color:var(--cyan);font-size:10px;letter-spacing:3px;margin-top:5px}
+.btn{border:1px solid var(--cyan);background:linear-gradient(100deg,var(--pink),var(--cyan));color:#050711;padding:11px 18px;border-radius:9px;font-weight:800}.btn.secondary{background:transparent;color:var(--cyan)}.btn.danger{border-color:#ff547a;background:transparent;color:#ff8ba5}
+.panel{background:linear-gradient(145deg,#121729,#0c0f1c);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 12px 40px #0005}
+.login{max-width:440px;margin:9vh auto}.login h1{font-size:27px}.muted{color:var(--muted);line-height:1.65}.field{margin:15px 0}.field label{display:block;font-size:12px;color:var(--cyan);margin-bottom:8px;letter-spacing:.6px}.field input,.field textarea{width:100%;background:#080b15;color:white;border:1px solid #29334b;border-radius:9px;padding:13px;outline:none}.field input:focus,.field textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #00eaff12}.field textarea{min-height:85px;resize:vertical}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}.full{grid-column:1/-1}.stat{padding:18px;border-radius:13px;background:#0a0e1a;border:1px solid #202b43}.stat strong{display:block;font-size:25px;color:var(--cyan)}.stat span{font-size:12px;color:var(--muted)}.section-title{font-size:18px;margin:0 0 6px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.status{font-size:13px;color:var(--cyan);min-height:20px;margin-top:12px}.hidden{display:none!important}.toggle-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #20283b;color:#d9deeb}.toggle-row input{accent-color:var(--pink);width:18px;height:18px}.note{font-size:12px;color:#a9b3c8;background:#0a0f1d;border-left:3px solid var(--pink);padding:13px;border-radius:7px;line-height:1.6}
+@media(max-width:700px){.wrap{padding:15px}.grid{grid-template-columns:1fr}.full{grid-column:auto}.top{align-items:flex-start}.brand img{width:48px;height:48px}.top .btn{padding:9px 12px}}
+</style></head>
+<body><div class="wrap">
+<header class="top"><div class="brand"><img src="assets/logo.png" alt="JR MAX logo"><div><b>JR MAX</b><small>WEBSITE CONTROL CENTER</small></div></div><div><a class="btn secondary" href="index.html" target="_blank">View website ↗</a> <button id="logoutBtn" class="btn danger hidden">Logout</button></div></header>
+<section id="loginPanel" class="panel login"><h1>Admin sign in</h1><p class="muted">Sign in with the admin account you create in Supabase. This dashboard publishes changes to your live website.</p>
+<div class="field"><label>ADMIN EMAIL</label><input id="email" type="email" autocomplete="username" placeholder="you@example.com"></div>
+<div class="field"><label>PASSWORD</label><input id="password" type="password" autocomplete="current-password" placeholder="Your password"></div>
+<button id="loginBtn" class="btn" style="width:100%">Sign in securely</button><div id="loginStatus" class="status"></div>
+</section>
+<main id="dashboard" class="hidden">
+<div class="grid">
+<div class="stat"><strong>Live content</strong><span>Changes are saved to Supabase and loaded by visitors</span></div>
+<div class="stat"><strong>UPI enabled</strong><span>Manage the UPI ID and payment recipient details</span></div>
+</div>
+<div class="panel" style="margin-top:18px"><h2 class="section-title">Brand & contact details</h2><p class="muted">Update your business contact information and payment destination.</p>
+<div class="grid">
+<div class="field"><label>WHATSAPP NUMBER (WITH COUNTRY CODE)</label><input id="whatsapp" placeholder="918489446567"></div>
+<div class="field"><label>DISPLAY PHONE / WHATSAPP</label><input id="whatsappDisplay" placeholder="+91 84894 46567"></div>
+<div class="field"><label>EMAIL ADDRESS</label><input id="emailAddress" type="email" placeholder="hello@example.com"></div>
+<div class="field"><label>UPI ID</label><input id="upiId" value="8489446567@fam"></div>
+<div class="field full"><label>PAYMENT RECIPIENT NAME</label><input id="paymentName" value="JR MAX Web Services"></div>
+</div></div>
+<div class="panel" style="margin-top:18px"><h2 class="section-title">Homepage content</h2><p class="muted">Edit the main text shown on your public website.</p>
+<div class="grid">
+<div class="field full"><label>HERO HEADING (PLAIN TEXT)</label><input id="heroHeading"></div>
+<div class="field full"><label>HERO DESCRIPTION</label><textarea id="heroDescription"></textarea></div>
+<div class="field full"><label>ABOUT HEADING</label><input id="aboutHeading"></div>
+<div class="field"><label>ABOUT PARAGRAPH 1</label><textarea id="aboutText1"></textarea></div>
+<div class="field"><label>ABOUT PARAGRAPH 2</label><textarea id="aboutText2"></textarea></div>
+</div></div>
+<div class="panel" style="margin-top:18px"><h2 class="section-title">Pricing management</h2><p class="muted">Set the displayed project prices. Enter numbers only, without ₹.</p>
+<div class="grid">
+<div class="field"><label>STARTER PRICE (₹)</label><input id="starterPrice" inputmode="numeric"></div>
+<div class="field"><label>BUSINESS PRICE (₹)</label><input id="businessPrice" inputmode="numeric"></div>
+<div class="field"><label>ONLINE STORE PRICE (₹)</label><input id="storePrice" inputmode="numeric"></div>
+</div></div>
+<div class="panel" style="margin-top:18px"><h2 class="section-title">Website sections</h2><p class="muted">Hide or show major sections without deleting their content.</p>
+<div class="grid">
+<div class="toggle-row"><span>Services</span><input type="checkbox" id="showServices" checked></div>
+<div class="toggle-row"><span>Pricing</span><input type="checkbox" id="showPricing" checked></div>
+<div class="toggle-row"><span>Payment</span><input type="checkbox" id="showPayment" checked></div>
+<div class="toggle-row"><span>Portfolio</span><input type="checkbox" id="showPortfolio" checked></div>
+<div class="toggle-row"><span>About</span><input type="checkbox" id="showAbout" checked></div>
+<div class="toggle-row"><span>Contact</span><input type="checkbox" id="showContact" checked></div>
+</div>
+<div class="actions"><button id="saveBtn" class="btn">Save & publish changes</button><button id="reloadBtn" class="btn secondary">Reload saved settings</button></div><div id="saveStatus" class="status"></div>
+</div>
+<div class="note" style="margin-top:18px">Security note: this dashboard uses Supabase Authentication and Row Level Security. Do not put a Supabase service-role key in website code. Only the public anon key belongs in the site configuration; database writes are restricted to user IDs listed in the admin allow-list.</div>
+</main></div>
+<script>
+const SUPABASE_URL="https://sgxcabslhxpdimpdlaom.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_zMYx5FrjlDXfo6zoeCk98Q_MnxsGmWB";
+let sb=null;
+const $=id=>document.getElementById(id);
+const defaults={
+ whatsapp:"918489446567",whatsappDisplay:"+91 84894 46567",email:"YOUR_EMAIL_HERE",upiId:"8489446567@fam",paymentName:"JR MAX Web Services",
+ heroHeading:"We Build Websites That Build Businesses.",
+ heroDescription:"Transform your ideas into powerful digital experiences. We create modern, responsive and professional websites designed to help your business grow.",
+ aboutHeading:"We believe every business deserves a great website.",
+ aboutText1:"JR MAX Web Services is a digital web development brand focused on creating modern, user-friendly and affordable websites.",
+ aboutText2:"Our goal is to help small businesses, entrepreneurs and creators establish their online presence with websites that look professional and are easy to use.",
+ starterPrice:"1,999",businessPrice:"4,999",storePrice:"7,999+",
+ sectionVisibility:{services:true,pricing:true,payment:true,portfolio:true,about:true,contact:true}
+};
+function status(id,msg){$(id).textContent=msg}
+function configReady(){return SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith("YOUR_")}
+function collect(){
+ const s={}; ["whatsapp","whatsappDisplay","emailAddress","upiId","paymentName","heroHeading","heroDescription","aboutHeading","aboutText1","aboutText2","starterPrice","businessPrice","storePrice"].forEach(k=>s[k]=($(k).value||"").trim());
+ s.email=s.emailAddress; delete s.emailAddress;
+ s.sectionVisibility={services:$("showServices").checked,pricing:$("showPricing").checked,payment:$("showPayment").checked,portfolio:$("showPortfolio").checked,about:$("showAbout").checked,contact:$("showContact").checked};
+ return s;
+}
+function fill(s){
+ s={...defaults,...(s||{})};
+ ["whatsapp","whatsappDisplay","upiId","paymentName","heroHeading","heroDescription","aboutHeading","aboutText1","aboutText2","starterPrice","businessPrice","storePrice"].forEach(k=>$(k).value=s[k]??"");
+ $("emailAddress").value=s.email||"";
+ const v=s.sectionVisibility||defaults.sectionVisibility;
+ Object.keys(defaults.sectionVisibility).forEach(k=>$("show"+k[0].toUpperCase()+k.slice(1)).checked=v[k]!==false);
+}
+async function load(){
+ status("saveStatus","Loading settings…");
+ const {data,error}=await sb.from("site_settings").select("settings").eq("id",1).maybeSingle();
+ if(error){status("saveStatus","Could not load: "+error.message);return}
+ fill(data?.settings||defaults);status("saveStatus","Saved settings loaded.");
+}
+async function init(){
+ if(!configReady()){status("loginStatus","Add your Supabase Project URL and anon key in admin.html and index.html first.");return}
+ sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+ const {data}=await sb.auth.getSession();
+ if(data.session){$("loginPanel").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");await load()}
+}
+$("loginBtn").onclick=async()=>{
+ if(!configReady()){status("loginStatus","Configure Supabase URL and anon key first.");return}
+ if(!sb) sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+ status("loginStatus","Signing in…");
+ const {error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+ if(error){status("loginStatus",error.message);return}
+ $("loginPanel").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");await load();
+};
+$("saveBtn").onclick=async()=>{
+ const s=collect();
+ if(!s.whatsapp || !/^\d{10,15}$/.test(s.whatsapp)){status("saveStatus","Enter WhatsApp number with country code using digits only.");return}
+ if(!s.upiId.includes("@")){status("saveStatus","Enter a valid UPI ID.");return}
+ status("saveStatus","Publishing…");
+ const {error}=await sb.from("site_settings").upsert({id:1,settings:s,updated_at:new Date().toISOString()},{onConflict:"id"});
+ status("saveStatus",error?"Save failed: "+error.message:"Published successfully. Refresh your public website to see the changes.");
+};
+$("reloadBtn").onclick=load;
+$("logoutBtn").onclick=async()=>{await sb.auth.signOut();location.reload()};
+init();
+</script></body></html>
